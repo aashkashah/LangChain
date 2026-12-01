@@ -226,13 +226,16 @@ result = app.invoke(
 # The graph pauses at human_review when urgency is high
 print("Paused for review:", result.get("__interrupt__"))
 
-final = app.invoke(
-    Command(
-        resume={
-            "approved": True,
-            "edited_response": "We sincerely apologize for the double charge. I've initiated an immediate refund...",
-        }
-    ),
-    config,
-)
-print("Final draft:", final["draft_response"])
+# input() ≈ Console.ReadLine(): blocks the script until the human answers
+answer = input("Approve this draft? (y/n): ").strip().lower()
+approved = answer == "y"
+edited = ""
+if approved:
+    edited = input("Edited response (press Enter to keep the draft): ").strip()
+
+resume_value: dict = {"approved": approved}
+if edited:
+    resume_value["edited_response"] = edited
+
+final = app.invoke(Command(resume=resume_value), config)
+print("Final draft:", final.get("draft_response"))
